@@ -15,11 +15,16 @@ It builds on PitchSix's official
 
 ## Read the weight from a terminal
 
-You need [Node.js](https://nodejs.org) 20 or newer. Install from GitHub:
+You need git and [Node.js](https://nodejs.org) 20 or newer. Install the `force-board` command:
 
 ```sh
-npm install -g github:jlhonora/force-board-sdk
+git clone https://github.com/jlhonora/force-board-sdk.git
+cd force-board-sdk
+npm install
+npm install -g .
 ```
+
+The last step links to this folder, so keep it. npm may warn about install scripts; you can ignore that here.
 
 Wake the board, close the official app, then run:
 
