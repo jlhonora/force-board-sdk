@@ -85,6 +85,20 @@ describe("ForceBoard", () => {
     expect(fake.writes).toEqual([["deviceMode", [4]], ["tare", [1]], ["deviceMode", [7]]]);
   });
 
+  it("holds later commands until the board has finished taring", async () => {
+    vi.useFakeTimers();
+    try {
+      const done = Promise.all([board.tare(), board.stream()]);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(fake.writes).toEqual([["tare", [1]]]);
+      await vi.advanceTimersByTimeAsync(500);
+      await done;
+      expect(fake.writes).toEqual([["tare", [1]], ["deviceMode", [4]]]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("sets the threshold before entering Quick Start", async () => {
     await board.quickStart(10);
     expect(fake.writes).toEqual([["threshold", [0, 3, 232]], ["deviceMode", [6]]]);

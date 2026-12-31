@@ -28,11 +28,13 @@ Characteristic `9a88d682-8df2-4afe-9e0d-c2bbbe773dd0`, notify. All integers are 
 decoder in the app uses the formula above, with no firmware check. An unloaded board reports raw values
 of 0 to 11, which is plausible as 0.00 to 0.11 lb and not as 0 to 11 lb.
 
-> Status: the scale has not yet been checked against a known weight.
+A moderate hand pull peaked at a raw value of 2175: 21.75 lb with this formula, 2,175 lb with the PDF's. (Board)
+
+> Status: exact accuracy has not yet been checked against a known weight.
 
 Samples are unsigned, and no encoding for negative load is known. Packets carry no timestamp or sequence number.
 
-The board reports a nominal rate of 40 Hz. We measured 42.7 Hz over 10 seconds, in about 10 packets per
+The board reports a nominal rate of 40 Hz. We measured 39 to 45 Hz, in about 10 packets per
 second. (Board) Use arrival times, not the nominal rate, when timing matters.
 
 ## Commands
@@ -41,13 +43,22 @@ second. (Board) Use arrival times, not the nominal rate, when timing matters.
 | --- | --- | --- | --- |
 | Stream | Device mode `467a8517-6e39-11eb-9439-0242ac130002` | `04` | PDF, App, Board |
 | Tare | Device mode | `05` | PDF |
-| Quick Start | Device mode | `06` | PDF, App |
+| Quick Start | Device mode | `06` | PDF, App, Board |
 | Idle | Device mode | `07` | PDF, App, Board |
-| Tare | Tare `9a88d683-8df2-4afe-9e0d-c2bbbe773dd0` | `01` | PDF, App |
-| Set threshold | Threshold `9a88d686-8df2-4afe-9e0d-c2bbbe773dd0` | 3 bytes | PDF, App |
+| Tare | Tare `9a88d683-8df2-4afe-9e0d-c2bbbe773dd0` | `01` | PDF, App, Board |
+| Set threshold | Threshold `9a88d686-8df2-4afe-9e0d-c2bbbe773dd0` | 3 bytes | PDF, App, Board |
+
+After a tare from idle, wait before sending another command. A stream command sent 30 ms after a tare is
+acknowledged, and the mode reads back as `04`, but no data ever arrives. Waiting 500 ms works. A tare during a
+stream works, and pauses the data for 0.3 to 0.4 seconds. (Board)
 
 In Quick Start mode the board sends force data only while the load is above the threshold. The app writes the
-threshold as `lb * 100`; the PDF says whole pounds. This SDK follows the app.
+threshold as `lb * 100`; the PDF says whole pounds. This SDK follows the app: with a raw threshold of 1000, a pull
+peaking at 19.99 lb sent data, which a 1,000 lb threshold would not have allowed. (Board)
+
+Do not treat the threshold as a filter. In that pull (one capture, 59 samples), the first readings were
+8.69, 9.42, 10.11, 10.75, 5.68, 5.95, 6.37, 6.88 lb, so some were below 10 lb and they may not have been in time
+order. The last was 14.94 lb, so the final drop was not sent.
 
 ## Readable values
 

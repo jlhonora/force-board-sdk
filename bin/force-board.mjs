@@ -40,6 +40,7 @@ if (args.help) {
 }
 
 let board;
+let samples = 0;
 let finish;
 const finished = new Promise((resolve) => (finish = resolve));
 process.on("SIGINT", () => (board ? finish(0) : process.exit(130)));
@@ -52,17 +53,26 @@ try {
   const { Bluetooth } = await import("webbluetooth");
   console.error("Looking for a Force Board. Wake it up and close the official app...");
   board = await ForceBoard.connect({ bluetooth: new Bluetooth({ scanTime: 30 }) });
-  board.on("disconnect", () => {
+  const offDisconnect = board.on("disconnect", () => {
     console.error("Force Board disconnected.");
     finish(1);
   });
   board.on("error", (error) => console.error(error.message));
   if (args.tare) await board.tare();
-  board.on("sample", ({ lb, kg }) => process.stdout.write(`${(args.kg ? kg : lb).toFixed(2)}\n`));
+  board.on("sample", ({ lb, kg }) => {
+    samples++;
+    process.stdout.write(`${(args.kg ? kg : lb).toFixed(2)}\n`);
+  });
   console.error(`Connected. Printing ${args.kg ? "kg" : "lb"}; press Ctrl+C to stop.`);
   await board.stream();
+  setTimeout(() => {
+    if (samples > 0) return;
+    console.error("Error: connected, but the board sent no data. Turn it off and on, then try again.");
+    finish(1);
+  }, 5000);
   if (args.seconds) setTimeout(() => finish(0), args.seconds * 1000);
   code = await finished;
+  offDisconnect();
 } catch (error) {
   console.error(`Error: ${error.message ?? error}`);
 } finally {

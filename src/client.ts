@@ -33,6 +33,12 @@ export interface ForceBoardEvents {
   error: Error;
 }
 
+/**
+ * How long the board needs after a tare. A stream command sent about 30 ms
+ * after one is acknowledged but never produces data; 500 ms was enough.
+ */
+const TARE_SETTLE_MS = 750;
+
 type Listener<T> = (value: T) => void;
 
 export interface ConnectOptions {
@@ -120,7 +126,10 @@ export class ForceBoard {
     await this.#setMode(DeviceMode.Stream);
   }
 
-  /** Send `sample` events only while the load is above `thresholdLb`. */
+  /**
+   * Send `sample` events only while the load is above `thresholdLb`.
+   * The first few samples of a pull can be below the threshold.
+   */
   async quickStart(thresholdLb: number): Promise<void> {
     await this.#write(SERVICE.force, CHARACTERISTIC.threshold, encodeThreshold(thresholdLb));
     await this.#setMode(DeviceMode.QuickStart);
@@ -131,9 +140,16 @@ export class ForceBoard {
     await this.#setMode(DeviceMode.Idle);
   }
 
-  /** Zero the scale at the current load. */
+  /**
+   * Zero the scale at the current load. Takes most of a second, because the
+   * board ignores commands while it tares; later calls wait for it.
+   */
   async tare(): Promise<void> {
-    await this.#write(SERVICE.force, CHARACTERISTIC.tare, new Uint8Array([1]));
+    await this.#enqueue(async () => {
+      const tare = await this.#characteristic(SERVICE.force, CHARACTERISTIC.tare);
+      await tare.writeValueWithResponse(new Uint8Array([1]));
+      await new Promise((resolve) => setTimeout(resolve, TARE_SETTLE_MS));
+    });
   }
 
   /** Battery charge, 0-100. */

@@ -11,7 +11,8 @@ It builds on PitchSix's official
 [Force Board Public API v1.0 (PDF)](https://cdn.shopify.com/s/files/1/0249/5525/6922/files/Force_Board_Public_API_1.0.pdf).
 
 > **Accuracy:** the PDF describes readings as whole pounds. This SDK treats them as hundredths of a pound, as
-> the official app does. That scale has not yet been checked against a known weight.
+> the official app does. Hand pulls on a real board confirm that scale, but its exact accuracy has not yet been
+> checked against a known weight.
 
 ## Read the weight from a terminal
 
@@ -88,7 +89,7 @@ const board = await ForceBoard.connect({ bluetooth });
 | `ForceBoard.connect({ bluetooth? })` | Choose a board and connect |
 | `ForceBoard.fromDevice(device)` | Connect to a `BluetoothDevice` you already have |
 | `stream()` | Send samples continuously |
-| `quickStart(thresholdLb)` | Send samples only above a load |
+| `quickStart(thresholdLb)` | Send samples once a load is reached; the first few can be below it |
 | `stop()` | Stop sending samples |
 | `tare()` | Zero at the current load |
 | `batteryPercent()`, `temperatureF()`, `humidityPercent()`, `sampleRateHz()`, `info()` | Read device status |
