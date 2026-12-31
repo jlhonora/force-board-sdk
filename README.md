@@ -1,9 +1,54 @@
 # force-board-sdk
 
-Unofficial TypeScript SDK for the [PitchSix Force Board](https://pitchsix.com/collections/force-board).
-It runs in browsers with Web Bluetooth (Chrome, Edge) and in Node.js, and has no runtime dependencies.
+> **Unofficial and unaffiliated.** This is an independent community project. It is not made, endorsed or
+> supported by PitchSix. "PitchSix" and "Force Board" belong to their owner. Use it at your own risk.
 
-Not affiliated with or endorsed by PitchSix.
+Unofficial TypeScript SDK for the [PitchSix Force Board](https://pitchsix.com/collections/force-board).
+It runs in browsers with Web Bluetooth (Chrome, Edge) and in Node.js, and includes a terminal command that
+prints the live weight.
+
+It builds on PitchSix's official
+[Force Board Public API v1.0 (PDF)](https://cdn.shopify.com/s/files/1/0249/5525/6922/files/Force_Board_Public_API_1.0.pdf).
+
+> **Accuracy:** the PDF describes readings as whole pounds. This SDK treats them as hundredths of a pound, as
+> the official app does. That scale has not yet been checked against a known weight.
+
+## Read the weight from a terminal
+
+You need [Node.js](https://nodejs.org) 20 or newer. Install from GitHub:
+
+```sh
+npm install -g github:jlhonora/force-board-sdk
+```
+
+Wake the board, close the official app, then run:
+
+```sh
+force-board
+```
+
+It prints one reading per line, in pounds, until you press Ctrl+C:
+
+```
+0.03
+12.41
+25.87
+```
+
+| Option | What it does |
+| --- | --- |
+| `--kg` | Print kilograms |
+| `--tare` | Zero the board first |
+| `--seconds 10` | Stop after 10 seconds |
+
+Only weights go to stdout, so you can save them with `force-board --kg > pull.txt`. On macOS, allow your
+terminal under System Settings > Privacy & Security > Bluetooth if asked.
+
+## Install the library
+
+```sh
+npm install github:jlhonora/force-board-sdk
+```
 
 ## Use it in a browser
 
@@ -21,10 +66,13 @@ Web Bluetooth needs HTTPS or `localhost`, and `connect()` must be called from a 
 
 ## Use it in Node.js
 
-Pass in a Web Bluetooth implementation, such as [`webbluetooth`](https://www.npmjs.com/package/webbluetooth):
+Pass in a Web Bluetooth implementation. [`webbluetooth`](https://www.npmjs.com/package/webbluetooth) is
+installed with this package:
 
 ```ts
 import { bluetooth } from "webbluetooth";
+import { ForceBoard } from "force-board-sdk";
+
 const board = await ForceBoard.connect({ bluetooth });
 ```
 
@@ -45,12 +93,11 @@ const board = await ForceBoard.connect({ bluetooth });
 `decodeForcePacket`, `encodeThreshold`, the UUIDs and the unit helpers are exported too, for use with
 another Bluetooth stack such as React Native.
 
-## Examples
+## Web example
 
 ```sh
 npm install
-npm run example:node   # live readout in the terminal
-npm run example:web    # then open http://localhost:8080/examples/web.html
+npm run example:web   # then open http://localhost:8080/examples/web.html
 ```
 
 The board sleeps when unused and accepts one connection at a time. If it isn't found, wake it and close
@@ -63,3 +110,7 @@ published spec. The SDK deliberately does not expose calibration, serial number 
 
 [Grip Connect](https://github.com/Stevie-Ray/hangtime-grip-connect) supports many climbing force devices,
 including this one.
+
+## License
+
+[MIT](LICENSE)

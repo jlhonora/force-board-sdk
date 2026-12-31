@@ -13,6 +13,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
+    "bin",
     "docs"
   ],
   "engines": {
@@ -22,9 +23,9 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "example:node": "npm run build && node examples/node-stream.mjs",
     "example:web": "npm run build && python3 -m http.server 8080 --bind 127.0.0.1",
-    "prepack": "npm run build"
+    "prepare": "npm run build",
+    "start": "node bin/force-board.mjs"
   },
   "keywords": [
     "force-board",
@@ -37,7 +38,18 @@
   "devDependencies": {
     "@types/web-bluetooth": "^0.0.22",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2",
+    "vitest": "^5.1.2"
+  },
+  "license": "MIT",
+  "author": "jlhonora",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jlhonora/force-board-sdk.git"
+  },
+  "bin": {
+    "force-board": "bin/force-board.mjs"
+  },
+  "dependencies": {
     "webbluetooth": "^7.1.1"
   }
 }

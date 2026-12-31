@@ -1,5 +1,7 @@
 # Force Board Bluetooth protocol
 
+Unofficial notes from an independent project that is not affiliated with PitchSix.
+
 Sources, used as tags below:
 
 - **PDF**: PitchSix's [Force Board Public API v1.0](https://cdn.shopify.com/s/files/1/0249/5525/6922/files/Force_Board_Public_API_1.0.pdf)
