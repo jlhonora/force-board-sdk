@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.DS_Store
+# Never commit the vendor app or its decompiled source
+*.apk
+*.dex

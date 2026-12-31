@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Force Board live</title>
+<style>
+  body { font: 16px system-ui; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; color-scheme: light dark; }
+  output { display: block; font-size: 5rem; font-variant-numeric: tabular-nums; }
+  canvas { width: 100%; height: 12rem; }
+</style>
+<h1>Force Board live</h1>
+<button id="connect">Connect</button>
+<button id="tare" disabled>Tare</button>
+<p id="status">Wake the board, then connect.</p>
+<output id="load">0.0 kg</output>
+<p>Peak <span id="peak">0.0</span> kg</p>
+<canvas id="chart" width="1200" height="360"></canvas>
+<script type="module">
+  import { ForceBoard } from "../dist/index.js";
+  const $ = (id) => document.getElementById(id);
+  const history = [];
+  let board, peak = 0;
+
+  $("connect").onclick = async () => {
+    $("connect").disabled = true;
+    try {
+      if (board) await board.reconnect();
+      else {
+        board = await ForceBoard.connect();
+        board.on("sample", ({ kg }) => {
+          peak = Math.max(peak, kg);
+          history.push(kg);
+          if (history.length > 400) history.shift();
+          $("load").value = `${kg.toFixed(1)} kg`;
+          $("peak").textContent = peak.toFixed(1);
+        });
+        board.on("disconnect", () => {
+          $("status").textContent = "Disconnected.";
+          $("connect").disabled = false;
+          $("tare").disabled = true;
+        });
+      }
+      $("status").textContent = `Connected, battery ${await board.batteryPercent()}%`;
+      await board.stream();
+      $("tare").disabled = false;
+    } catch (error) {
+      $("status").textContent = error.message;
+      $("connect").disabled = false;
+    }
+  };
+  $("tare").onclick = async () => { await board.tare(); peak = 0; };
+
+  const canvas = $("chart"), ctx = canvas.getContext("2d");
+  (function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const top = Math.max(5, ...history);
+    ctx.beginPath();
+    history.forEach((kg, i) => ctx.lineTo((i / 399) * canvas.width, canvas.height - (kg / top) * (canvas.height - 6) - 3));
+    ctx.strokeStyle = "#00a5dc"; ctx.lineWidth = 4; ctx.stroke();
+    requestAnimationFrame(draw);
+  })();
+</script>
+</html>
